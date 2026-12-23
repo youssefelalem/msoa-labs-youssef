@@ -1,7 +1,7 @@
 # LAB 4 — Scénario 1 : communication haute performance (gRPC)
 
 **Responsables :** Youssef et Taha
-**Rapports :** [côté serveur, Youssef](../docs/rapport/lab4-grpc-server-youssef.md) · [côté client et benchmark, Taha](../docs/rapport/lab4-grpc-client-taha.md) · captures dans [`docs/lab4-evidence/grpc/`](../docs/lab4-evidence/grpc/)
+**Rapports :** [côté serveur, Youssef](../docs/rapport/lab4-grpc-server-youssef.md) · [côté client et benchmark, Taha](https://github.com/DOUAEM449/MSOA-E-com-Microservices/blob/main/docs/rapport/lab4-grpc-client-taha.md) · captures dans [`docs/lab4-evidence/grpc/`](../docs/lab4-evidence/grpc/)
 **Services concernés :** Orders (client gRPC) → Inventory (serveur gRPC)
 
 ## 1. Analyse (Q1)

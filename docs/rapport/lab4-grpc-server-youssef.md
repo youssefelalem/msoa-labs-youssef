@@ -1,6 +1,6 @@
 # LAB 4 — Scénario 1 (gRPC) : contrat, serveur Inventory et vérification de bout en bout
 
-**Auteur :** Youssef · **Binôme :** Taha (côté client Orders et benchmark : [`lab4-grpc-client-taha.md`](lab4-grpc-client-taha.md))
+**Auteur :** Youssef · **Binôme :** Taha (côté client Orders et benchmark : [`lab4-grpc-client-taha.md`](https://github.com/DOUAEM449/MSOA-E-com-Microservices/blob/main/docs/rapport/lab4-grpc-client-taha.md))
 **Analyse Q1 et décision Q4 :** [`proto/README.md`](../../proto/README.md)
 
 ## 1. Services concernés et responsabilités
@@ -50,7 +50,7 @@ Le code Python est **généré** depuis le contrat (`python proto/generate.py`) 
 
 - **[`stock_logic.py`](../../services/inventory/stock_logic.py)** : les règles métier du stock (`get_stock`, `is_available`, `reserve`, `release`). Les **deux** interfaces, REST et gRPC, appellent ces mêmes fonctions, comme l'exige `LAB4_CONTRACTS.md` § 1. La réservation et la libération se font dans une transaction SQLite `BEGIN IMMEDIATE` : tout est vérifié avant toute modification.
 - **[`grpc_server.py`](../../services/inventory/grpc_server.py)** : `InventoryServicer` valide les messages Protobuf, appelle `stock_logic` et convertit les erreurs métier en codes gRPC (`ProductNotFound` → `NOT_FOUND`, `InsufficientStock` → `FAILED_PRECONDITION`, erreur SQLite → `INTERNAL`). Chaque appel est journalisé dans la console d'Inventory.
-- **[`main.py`](../../services/inventory/main.py)** : il démarre le serveur gRPC au lancement de l'application et l'arrête à la fermeture. Les endpoints REST utilisent maintenant `stock_logic`, avec les **mêmes** réponses et codes HTTP qu'avant (les 8 tests REST existants passent).
+- **[`main.py`](https://github.com/DOUAEM449/MSOA-E-com-Microservices/blob/main/services/inventory/main.py)** : il démarre le serveur gRPC au lancement de l'application et l'arrête à la fermeture. Les endpoints REST utilisent maintenant `stock_logic`, avec les **mêmes** réponses et codes HTTP qu'avant (les 8 tests REST existants passent).
 
 ## 5. Tests et vérification
 
