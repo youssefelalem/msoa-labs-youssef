@@ -1,0 +1,32 @@
+# Lab 8: Auth and its own PostgreSQL database.
+#   docker compose up -d --build
+services:
+  auth-db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: auth
+      POSTGRES_USER: auth
+      POSTGRES_PASSWORD: ${AUTH_DB_PASSWORD:-auth}     # local default, override in .env
+    ports:
+      - "127.0.0.1:5436:5432"                          # this machine only
+    volumes:
+      - auth-pgdata:/var/lib/postgresql/data           # survives container removal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U auth -d auth"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  auth:
+    image: youssefelalem/auth-service:2.0
+    build: .
+    environment:
+      AUTH_DATABASE_URL: postgresql://auth:${AUTH_DB_PASSWORD:-auth}@auth-db:5432/auth
+    ports:
+      - "8081"                                         # random host port, so --scale works
+    depends_on:
+      auth-db:
+        condition: service_healthy
+
+volumes:
+  auth-pgdata:
