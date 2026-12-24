@@ -16,11 +16,13 @@ avec l'historique des commits. Mon microservice est **Auth** (port 8081).
 | **Lab 5** — API Gateway | Analyse Q1–Q3, transparence HTTP (5c), 502/504, `X-Forwarded-*`, vérification (5e) | [`proxy.py`](services/api-gateway/proxy.py), [réponses](docs/lab5-answers-youssef.md) |
 | **Lab 6** — Docker | Image Auth publiée : [`youssefelalem/auth-service:1.0`](https://hub.docker.com/r/youssefelalem/auth-service) | [`Dockerfile`](services/auth/Dockerfile), [réponses](docs/lab6-auth-answers.md) |
 | **Lab 7** — Kubernetes | 3 réplicas, Service, NGINX pondéré, tolérance aux pannes | [`k8s/`](services/auth/k8s/), [réponses](docs/lab7-auth-answers.md) |
+| **Lab 8** — Gestion des données | PostgreSQL avec volume, migration depuis SQLite, sessions partagées entre réplicas | [`docker-compose.yml`](services/auth/docker-compose.yml), [réponses](docs/lab8-auth-answers.md) |
 
 ## Lancer et tester Auth
 
 ```bash
 cd services/auth
+docker compose up -d --wait auth-db        # PostgreSQL
 pip install -r requirements.txt pytest httpx
 python -m pytest -q tests
 python -m uvicorn main:app --port 8081     # Swagger : http://localhost:8081/docs
@@ -28,7 +30,7 @@ python -m uvicorn main:app --port 8081     # Swagger : http://localhost:8081/doc
 
 ## À savoir
 
-- **Auth** fonctionne seul depuis ce dépôt.
+- **Auth** fonctionne seul depuis ce dépôt, avec Docker pour sa base PostgreSQL.
 - Le code **gRPC** (Lab 4) et **`proxy.py`** (Lab 5) s'intègrent dans des services de l'équipe
   (Inventory, Orders, API Gateway). Pour les exécuter avec leurs tests, il faut le dépôt d'équipe.
 - Quelques commits de coéquipiers apparaissent dans l'historique, car ils ont touché ces mêmes
