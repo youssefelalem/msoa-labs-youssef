@@ -1,0 +1,31 @@
+== Q7: JWT, through the Gateway
+     claims: {"iss": "auth-service", "aud": "msoa-api", "sub": "281800fd-de8a-483a-8dfb-a8222005b143", "iat": 1798141328, "exp": 1798143128, "jti": "403438a5-9a9b-49e0-aa89-d72e9c6b78aa", "role": "ADMIN"}
+OK   401  a. no JWT                    GET /users              Missing or invalid token.
+OK   401  a. no JWT                    GET /me                 Missing or invalid token.
+OK   401  b. role changed to ADMIN     GET /users              Invalid or expired token.
+OK   401  b. expired                   GET /users              Invalid or expired token.
+OK   403  c. CUSTOMER                  GET /users              Insufficient permissions.
+OK   200  d. ADMIN                     GET /users              2 accounts
+OK   200  d. CUSTOMER                  GET /me                 {'id': 'user-1', 'name': 'Demo Customer', 'email': 'demo@msoa.shop', 'role': 'CUSTOMER'}
+OK   401     Gateway bypassed, no JWT  GET /users              Missing or invalid token.
+
+== Q10: mTLS, straight to Auth
+OK   200  a. valid certificate of api-gateway                  {'service': 'Auth Service', 'status': 'UP', 'port': 8081}
+OK   400  b. no certificate                                    <html> <head><title>400 No required SSL certificate was sent</title></head> <body> <center
+OK   400  c. right name, unknown CA                            <html> <head><title>400 The SSL certificate error</title></head> <body> <center><h1>400 Ba
+OK   403  +  shipping: trusted CA, wrong service               This service is not allowed to call Auth.
+OK   TLS  +  client that does not trust our CA                 [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:101
+OK   TLS  +  old plain HTTP port 8081                          timed out
+
+== Q12: OAuth 2.0 client credentials (stock-partner)
+OK   200  token for inventory:read inventory:update            {'token_type': 'Bearer', 'expires_in': 900, 'scope': 'inventory:read inventory:update'}
+OK   401  wrong secret                                         Invalid client credentials.
+OK   400  scope payments:read, never granted                   A requested scope was not granted to this client.
+OK   200  read stock      token read+update                    {'productId': 1, 'stock': 12}
+OK   200  add 1 to stock  token read+update                    {'success': True}
+OK   200  read stock      token read only                      {'productId': 1, 'stock': 13}
+OK   403  add 1 to stock  token read only                      Insufficient scope.
+OK   401  read stock      no token                             Missing or invalid token.
+OK   403  list accounts   token read+update                    Insufficient permissions.
+
+0 unexpected result(s)

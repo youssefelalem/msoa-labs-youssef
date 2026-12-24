@@ -1,4 +1,5 @@
-# Lab 8: Auth and its own PostgreSQL database.
+# Lab 8: Auth and its own PostgreSQL database. Lab 9: JWT keys.
+#   bash make_secrets.sh            (once)
 #   docker compose up -d --build
 services:
   auth-db:
@@ -18,10 +19,14 @@ services:
       retries: 20
 
   auth:
-    image: youssefelalem/auth-service:2.0
+    image: youssefelalem/auth-service:3.0
     build: .
     environment:
       AUTH_DATABASE_URL: postgresql://auth:${AUTH_DB_PASSWORD:-auth}@auth-db:5432/auth
+      JWT_PRIVATE_KEY_FILE: /etc/jwt/private.pem
+      JWT_PUBLIC_KEY_FILE: /etc/jwt/public.pem
+    volumes:
+      - ./secrets/jwt:/etc/jwt:ro
     ports:
       - "8081"                                         # random host port, so --scale works
     depends_on:

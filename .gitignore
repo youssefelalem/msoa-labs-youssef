@@ -6,3 +6,5 @@ __pycache__/
 *.db
 *.db-journal
 .env
+# Clés privées et certificats (Lab 9) : générés localement, jamais versionnés
+secrets/

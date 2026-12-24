@@ -1,0 +1,23 @@
+# Lab 9 - Q2: horizontal autoscaling of Auth.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: auth-service
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: auth-service
+  minReplicas: 1
+  maxReplicas: 6
+  metrics:
+    - type: ContainerResource        # only the Auth container, not the NGINX sidecar
+      containerResource:
+        name: cpu
+        container: auth
+        target:
+          type: Utilization
+          averageUtilization: 70     # 70 % of the 200m request = 140m
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60 # default 300: shorter, to observe the lab scenario

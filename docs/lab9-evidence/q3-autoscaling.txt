@@ -1,0 +1,50 @@
+### Regular hours: 0.18 logins/s
+--- 3 replicas, no HPA yet (t=65s): kubectl top pod -l app=auth --containers
+POD                             NAME   CPU(cores)   MEMORY(bytes)   
+auth-service-64784576d4-mjtbf   auth   31m          52Mi            
+auth-service-64784576d4-vvbc4   auth   21m          53Mi            
+auth-service-64784576d4-w7vsb   auth   42m          53Mi            
+horizontalpodautoscaler.autoscaling/auth-service created
+t=83s  HPA cpu: 31%/70%  min 1 max 6 replicas 3
+t=100s  HPA cpu: 16%/70%  min 1 max 6 replicas 3
+t=116s  HPA cpu: 23%/70%  min 1 max 6 replicas 3
+t=133s  HPA cpu: 14%/70%  min 1 max 6 replicas 3
+t=150s  HPA cpu: 23%/70%  min 1 max 6 replicas 3
+t=167s  HPA cpu: 12%/70%  min 1 max 6 replicas 1
+t=183s  HPA cpu: 31%/70%  min 1 max 6 replicas 1
+t=200s  HPA cpu: 55%/70%  min 1 max 6 replicas 1
+t=217s  HPA cpu: 58%/70%  min 1 max 6 replicas 1
+--- final state
+POD                             NAME   CPU(cores)   MEMORY(bytes)   
+auth-service-64784576d4-vvbc4   auth   117m         53Mi            
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE
+auth-service   1/1     1            1           6m40s
+  Normal  SuccessfulRescale  77s   horizontal-pod-autoscaler  New size: 1; reason: All metrics below target
+0.18/s for 230s: 41 ok, 0 failed, median 1108 ms, p95 1363 ms
+### Flash sale: 0.85 logins/s
+--- 3 replicas, no HPA yet (t=65s): kubectl top pod -l app=auth --containers
+POD                             NAME   CPU(cores)   MEMORY(bytes)   
+auth-service-64784576d4-72svc   auth   199m         52Mi            
+auth-service-64784576d4-hjbnk   auth   143m         52Mi            
+auth-service-64784576d4-vvbc4   auth   135m         53Mi            
+horizontalpodautoscaler.autoscaling/auth-service created
+t=82s  HPA cpu: 74%/70%  min 1 max 6 replicas 3
+t=99s  HPA cpu: 70%/70%  min 1 max 6 replicas 3
+t=116s  HPA cpu: 77%/70%  min 1 max 6 replicas 3
+t=132s  HPA cpu: 107%/70%  min 1 max 6 replicas 3
+t=149s  HPA cpu: 78%/70%  min 1 max 6 replicas 5
+t=166s  HPA cpu: 61%/70%  min 1 max 6 replicas 5
+t=182s  HPA cpu: 50%/70%  min 1 max 6 replicas 5
+t=199s  HPA cpu: 45%/70%  min 1 max 6 replicas 5
+t=216s  HPA cpu: 54%/70%  min 1 max 6 replicas 5
+--- final state
+POD                             NAME   CPU(cores)   MEMORY(bytes)   
+auth-service-64784576d4-72svc   auth   229m         52Mi            
+auth-service-64784576d4-ctklf   auth   91m          52Mi            
+auth-service-64784576d4-hjbnk   auth   54m          52Mi            
+auth-service-64784576d4-vvbc4   auth   51m          52Mi            
+NAME           READY   UP-TO-DATE   AVAILABLE   AGE
+auth-service   4/4     4            4           10m
+  Normal  SuccessfulRescale  92s   horizontal-pod-autoscaler  New size: 5; reason: cpu container resource utilization (percentage of request) above target
+  Normal  SuccessfulRescale  16s   horizontal-pod-autoscaler  New size: 4; reason: All metrics below target
+0.85/s for 230s: 195 ok, 0 failed, median 1141 ms, p95 1451 ms
