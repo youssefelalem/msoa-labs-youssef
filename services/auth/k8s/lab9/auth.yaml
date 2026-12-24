@@ -1,0 +1,99 @@
+# Lab 9: Auth 3.0 with JWT, mTLS and autoscaling. See k8s/lab9/README.md.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  labels:
+    app: auth
+spec:
+  replicas: 3                        # initial value; the HPA changes it afterwards
+  selector:
+    matchLabels:
+      app: auth
+  template:
+    metadata:
+      labels:
+        app: auth
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: auth
+          image: youssefelalem/auth-service:3.0
+          imagePullPolicy: IfNotPresent
+          # 127.0.0.1: only the mTLS sidecar can reach Auth, nobody can go around it.
+          command: ["uvicorn", "main:app", "--host", "127.0.0.1", "--port", "8081"]
+          env:
+            - name: AUTH_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: auth-db
+                  key: url
+            - name: JWT_PRIVATE_KEY_FILE
+              value: /etc/jwt/private.pem
+            - name: JWT_PUBLIC_KEY_FILE
+              value: /etc/jwt/public.pem
+          resources:
+            requests:
+              cpu: 200m              # Lab 9: value given in the table
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 192Mi
+          volumeMounts:
+            - name: jwt
+              mountPath: /etc/jwt
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8082             # through the sidecar, so both containers are checked
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8082
+            initialDelaySeconds: 40  # Auth waits up to 30 s for its database
+            periodSeconds: 10
+        - name: mtls
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 8443
+          resources:
+            requests:
+              cpu: 25m
+              memory: 16Mi
+            limits:
+              cpu: 250m
+              memory: 64Mi
+          volumeMounts:
+            - name: mtls-conf
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+            - name: tls
+              mountPath: /etc/tls
+              readOnly: true
+      volumes:
+        - name: jwt
+          secret:
+            secretName: auth-jwt
+        - name: tls
+          secret:
+            secretName: auth-tls
+        - name: mtls-conf
+          configMap:
+            name: auth-mtls-conf
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth
+  labels:
+    app: auth
+spec:
+  type: ClusterIP
+  selector:
+    app: auth
+  ports:
+    - port: 8443                     # mTLS only: the plain port 8081 is no longer exposed
+      targetPort: 8443

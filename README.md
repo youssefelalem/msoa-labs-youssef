@@ -17,6 +17,7 @@ avec l'historique des commits. Mon microservice est **Auth** (port 8081).
 | **Lab 6** — Docker | Image Auth publiée : [`youssefelalem/auth-service:1.0`](https://hub.docker.com/r/youssefelalem/auth-service) | [`Dockerfile`](services/auth/Dockerfile), [réponses](docs/lab6-auth-answers.md) |
 | **Lab 7** — Kubernetes | 3 réplicas, Service, NGINX pondéré, tolérance aux pannes | [`k8s/`](services/auth/k8s/), [réponses](docs/lab7-auth-answers.md) |
 | **Lab 8** — Gestion des données | PostgreSQL avec volume, migration depuis SQLite, sessions partagées entre réplicas | [`docker-compose.yml`](services/auth/docker-compose.yml), [réponses](docs/lab8-auth-answers.md) |
+| **Lab 9** — Résilience et sécurité | HPA, JWT signé (RS256), mTLS entre le Gateway et Auth, OAuth 2.0 *Client Credentials* | [`k8s/lab9/`](services/auth/k8s/lab9/), [réponses](docs/lab9-auth-answers.md) |
 
 ## Lancer et tester Auth
 
@@ -25,6 +26,8 @@ cd services/auth
 docker compose up -d --wait auth-db        # PostgreSQL
 pip install -r requirements.txt pytest httpx
 python -m pytest -q tests
+bash make_secrets.sh                       # clés JWT, une seule fois
+export JWT_PRIVATE_KEY_FILE=secrets/jwt/private.pem JWT_PUBLIC_KEY_FILE=secrets/jwt/public.pem
 python -m uvicorn main:app --port 8081     # Swagger : http://localhost:8081/docs
 ```
 
